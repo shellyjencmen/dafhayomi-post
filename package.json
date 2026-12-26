@@ -10,10 +10,13 @@
     "test:unit": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^0.1.65",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "@types/qrcode": "^1.5.6",
     "next": "15.5.28",
+    "nodemailer": "^7.0.13",
+    "pdfjs-dist": "^4.10.38",
     "qrcode": "^1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -22,6 +25,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
