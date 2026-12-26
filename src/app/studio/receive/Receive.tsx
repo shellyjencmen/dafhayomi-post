@@ -5,7 +5,7 @@ import styles from "./receive.module.css";
 
 // Opened from the studio's "להעלות לאתר" link. The post travels in the hash (#d=<base64url gzip JSON>),
 // which never reaches any server log. The page posts it to /api/studio/publish and then offers a link
-// back to the studio whose hash carries the result: #r-<studio id>-<code>[-<slug>].
+// back to the studio whose hash carries the result: #r-<studio id>-<code>[-<slug>][-i<images>-g<pages>].
 
 type Result = { ok: boolean; code: string; error?: string; slug?: string; url?: string; pages?: number; images?: number; mail?: "sent" | "off" | "failed" };
 type Meta = { id: string; title: string; back: string };
@@ -22,7 +22,9 @@ function backLink(meta: Meta, r: Result) {
   if (!/^https:\/\/claude\.ai\/[A-Za-z0-9/_-]+$/.test(meta.back)) return null;
   const code = r.ok ? (r.code === "already" ? "already" : r.mail === "sent" ? "ok" : r.mail === "failed" ? "oknomail" : "okoff") : r.code;
   const slug = r.slug && /^[0-9-]+$/.test(r.slug) ? `-${r.slug}` : "";
-  return `${meta.back}#r-${meta.id}-${code}${slug}`;
+  // details for the studio's step list: -i<post images> -g<gemara pages> (plain #name only, so letters, digits and hyphens)
+  const counts = r.ok && r.code !== "already" ? `-i${r.images ?? 0}-g${r.pages ?? 0}` : "";
+  return `${meta.back}#r-${meta.id}-${code}${slug}${counts}`;
 }
 
 export default function Receive() {
