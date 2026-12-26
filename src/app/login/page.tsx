@@ -1,14 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { signIn } from "./actions";
 
 export default function LoginPage() {
   const [error, formAction, pending] = useActionState(signIn, null);
+  const [next, setNext] = useState("");
+  useEffect(() => setNext(new URLSearchParams(location.search).get("next") ?? ""), []);
   return (
     <main>
       <h1>כניסה</h1>
       <form action={formAction}>
+        <input type="hidden" name="next" value={next} />
         <p>
           <label>
             אימייל <input name="email" type="email" autoComplete="email" required />

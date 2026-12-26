@@ -10,7 +10,8 @@ export async function signIn(_prev: string | null, formData: FormData) {
   const supabase = await sessionClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return "האימייל או הסיסמה שגויים.";
-  redirect("/admin");
+  // Only the studio receive page may ask to come back after sign-in.
+  redirect(formData.get("next") === "/studio/receive" ? "/studio/receive" : "/admin");
 }
 
 export async function signOut() {

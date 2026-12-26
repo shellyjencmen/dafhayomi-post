@@ -1,0 +1,16 @@
+.wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 14px; }
+.wrap h1 { font-family: var(--serif); margin: 0; font-size: 28px; line-height: 1.2; }
+.title { margin: 0; color: var(--muted); }
+.box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.box p { margin: 0 0 8px; }
+.box p:last-child { margin: 0; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: flex; justify-content: space-between; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.ok { margin: 0; background: #e6f2e8; color: #1f4d2b; border-radius: 10px; padding: 10px 12px; }
+.bad { margin: 0; background: #f8e4e0; color: #6b241a; border-radius: 10px; padding: 10px 12px; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+.btn:hover { color: #fff; background: var(--accent-dark); }
+.link { text-align: center; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-inline-end: 8px; animation: pulse 1s infinite alternate; }
+@keyframes pulse { to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
