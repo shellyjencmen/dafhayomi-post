@@ -70,8 +70,8 @@ export default function Receive() {
   const rows: [string, string][] = result
     ? result.ok
       ? [
-          ["שמירת הפוסט והתמונות", result.images ? `✓ ${result.images} תמונות` : "✓"],
-          ["דפי גמרא", result.pages ? `✓ ${result.pages} דפים` : "–"],
+          ["שמירת הפוסט והתמונות", !result.images ? "✓" : result.images === 1 ? "✓ תמונה אחת" : `✓ ${result.images} תמונות`],
+          ["דפי גמרא", result.pages ? `✓ ${result.pages} דפים` : result.code === "already" ? "✓" : "–"],
           ["פרסום באתר, פוסט מקוצר וסטטוס", "✓"],
           ["מייל לאבי", result.mail === "sent" ? "✓ נשלח" : result.mail === "failed" ? "✗ לא נשלח" : "– לא מוגדר"],
         ]
