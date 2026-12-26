@@ -23,7 +23,7 @@ function backLink(meta: Meta, r: Result) {
   const code = r.ok ? (r.code === "already" ? "already" : r.mail === "sent" ? "ok" : r.mail === "failed" ? "oknomail" : "okoff") : r.code;
   const slug = r.slug && /^[0-9-]+$/.test(r.slug) ? `-${r.slug}` : "";
   // details for the studio's step list: -i<post images> -g<gemara pages> (plain #name only, so letters, digits and hyphens)
-  const counts = r.ok && r.code !== "already" ? `-i${r.images ?? 0}-g${r.pages ?? 0}` : "";
+  const counts = r.ok ? `-i${r.images ?? 0}-g${r.pages ?? 0}` : "";
   return `${meta.back}#r-${meta.id}-${code}${slug}${counts}`;
 }
 
@@ -73,7 +73,7 @@ export default function Receive() {
     ? result.ok
       ? [
           ["שמירת הפוסט והתמונות", !result.images ? "✓" : result.images === 1 ? "✓ תמונה אחת" : `✓ ${result.images} תמונות`],
-          ["דפי גמרא", result.pages ? `✓ ${result.pages} דפים` : result.code === "already" ? "✓" : "–"],
+          ["דפי גמרא", result.pages ? `✓ ${result.pages} דפים` : "–"],
           ["פרסום באתר, פוסט מקוצר וסטטוס", "✓"],
           ["מייל לאבי", result.mail === "sent" ? "✓ נשלח" : result.mail === "failed" ? "✗ לא נשלח" : "– לא מוגדר"],
         ]

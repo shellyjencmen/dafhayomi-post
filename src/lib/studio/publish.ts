@@ -134,7 +134,10 @@ export async function publishFromStudio(p: StudioPayload, origin: string): Promi
     if (e.publish_state === "published" && e.current_version_id) {
       const { data: v } = await db.from("post_versions").select("title").eq("id", e.current_version_id).maybeSingle();
       if (v?.title?.trim() === p.title.trim()) {
-        return { ok: true, code: "already", slug: e.slug, url: `${origin}/posts/${e.slug}`, mail: "off" };
+        // report what is on the site now, so the studio shows the real counts
+        const { data: pages } = await db.from("gemara_pages").select("label").eq("post_id", e.id);
+        const images = (pages ?? []).filter((x) => x.label?.startsWith("תמונה")).length;
+        return { ok: true, code: "already", slug: e.slug, url: `${origin}/posts/${e.slug}`, images, pages: (pages ?? []).length - images, mail: "off" };
       }
     }
     fail("exists", `כבר יש באתר פוסט ל${p.masechet} דף ${p.daf}. כדי לשנות אותו צריך גרסה חדשה בניהול האתר.`);
