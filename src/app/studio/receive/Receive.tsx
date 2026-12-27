@@ -29,6 +29,14 @@ function backLink(meta: Meta, r: Result) {
 
 export default function Receive() {
   const [phase, setPhase] = useState<"loading" | "working" | "login" | "done" | "none">("loading");
+
+  // Shelly 27.12.2026: the page must stay open until the result shows; warn before leaving mid-upload.
+  useEffect(() => {
+    if (phase !== "working") return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [phase]);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [result, setResult] = useState<Result | null>(null);
 
@@ -98,6 +106,7 @@ export default function Receive() {
       {phase === "working" && (
         <div className={styles.box} aria-live="polite">
           <p><span className={styles.dot} />מעלה את הפוסט: שומר, מביא דפי גמרא, מפרסם ושולח מייל. זה לוקח פחות מדקה.</p>
+          <p><strong>לא לסגור את העמוד.</strong> בסוף יופיע כאן מה עלה, וכפתור &quot;חזרה לסטודיו&quot; שמעביר את הסטטוס לסטודיו.</p>
         </div>
       )}
       {phase === "done" && result && (
