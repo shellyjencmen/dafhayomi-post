@@ -1,5 +1,5 @@
 import type { StatusCard } from "@/lib/status";
-import { COLORS, FOOT_TOP, PAD, SERIF, W, drawHeader, drawQrFooter, loadFonts, newCanvas, toBlob, wrap, type ImagePost } from "./imageCanvas";
+import { COLORS, FOOT_TOP, PAD, SERIF, W, browserEnv, drawHeader, drawQrFooter, loadFonts, newCanvas, toBlob, wrap, type CanvasEnv, type ImagePost } from "./imageCanvas";
 
 export type ShortPostMeta = ImagePost;
 
@@ -29,8 +29,8 @@ function layout(ctx: CanvasRenderingContext2D, cards: StatusCard[], f: number, t
   return total <= FOOT_TOP - top - 40 ? blocks : null;
 }
 
-async function draw(cards: StatusCard[], post: ShortPostMeta): Promise<HTMLCanvasElement> {
-  const [canvas, ctx] = newCanvas();
+export async function drawShortPost(cards: StatusCard[], post: ShortPostMeta, env: CanvasEnv, src = "short"): Promise<HTMLCanvasElement> {
+  const [canvas, ctx] = newCanvas(env);
   const right = W - PAD;
   const top = drawHeader(ctx, post, "הפוסט בקצרה");
 
@@ -70,11 +70,11 @@ async function draw(cards: StatusCard[], post: ShortPostMeta): Promise<HTMLCanva
     y += b.height + f * 0.8;
   }
 
-  await drawQrFooter(ctx, post, "short");
+  await drawQrFooter(ctx, post, src, env);
   return canvas;
 }
 
 export async function shortPostImage(cards: StatusCard[], post: ShortPostMeta): Promise<Blob> {
   await loadFonts();
-  return toBlob(await draw(cards, post));
+  return toBlob(await drawShortPost(cards, post, browserEnv()));
 }

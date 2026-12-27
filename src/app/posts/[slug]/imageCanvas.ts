@@ -20,6 +20,25 @@ export const FOOT_TOP = 1584;
 
 export type ImagePost = { slug: string; title: string; meta: string };
 
+// Where the image is drawn: the browser (site pages) or the server (the studio's email, src/lib/studio/short-image.ts).
+export type CanvasEnv = {
+  create: (w: number, h: number) => HTMLCanvasElement;
+  qr: (url: string, size: number) => Promise<CanvasImageSource>;
+  origin: string;
+};
+
+export function browserEnv(): CanvasEnv {
+  return {
+    create: (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }),
+    qr: async (url, size) => {
+      const qr = document.createElement("canvas");
+      await QRCode.toCanvas(qr, url, { width: size, margin: 1, color: { dark: COLORS.accent, light: "#ffffff" } });
+      return qr;
+    },
+    origin: window.location.origin,
+  };
+}
+
 export function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = [];
   let line = "";
@@ -36,10 +55,8 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, width: number)
   return lines;
 }
 
-export function newCanvas(): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
+export function newCanvas(env: CanvasEnv = browserEnv()): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const canvas = env.create(W, H);
   const ctx = canvas.getContext("2d")!;
   ctx.direction = "rtl";
   ctx.textAlign = "right";
@@ -108,14 +125,12 @@ export function drawHeader(ctx: CanvasRenderingContext2D, post: ImagePost, kind:
 }
 
 // The link to the full post as a QR code, since a link inside an image cannot be tapped.
-export async function drawQrFooter(ctx: CanvasRenderingContext2D, post: ImagePost, src: string) {
+export async function drawQrFooter(ctx: CanvasRenderingContext2D, post: ImagePost, src: string, env: CanvasEnv = browserEnv()) {
   const right = W - PAD;
   ctx.fillStyle = COLORS.line;
   ctx.fillRect(PAD, FOOT_TOP, W - 2 * PAD, 2);
-  const url = `${window.location.origin}/posts/${post.slug}?src=${src}`;
-  const qr = document.createElement("canvas");
-  await QRCode.toCanvas(qr, url, { width: 240, margin: 1, color: { dark: COLORS.accent, light: "#ffffff" } });
-  ctx.drawImage(qr, PAD, FOOT_TOP + 34, 240, 240);
+  const url = `${env.origin}/posts/${post.slug}?src=${src}`;
+  ctx.drawImage(await env.qr(url, 240), PAD, FOOT_TOP + 34, 240, 240);
   ctx.fillStyle = COLORS.ink;
   ctx.font = `700 46px ${SERIF}`;
   ctx.fillText("לפוסט המלא ולדף הגמרא", right, FOOT_TOP + 60);
