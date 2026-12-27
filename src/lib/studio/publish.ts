@@ -4,6 +4,8 @@ import { adminClient } from "@/lib/supabase";
 import { normalizeVideoUrl } from "@/lib/video";
 import { fetchGemara, StudioError } from "./gemara-fetch";
 import { buildEmails, mailConfigured, sendEmails, type Card } from "./email";
+import { shortPostPng } from "./short-image";
+import { formatDaf } from "@/lib/daf";
 
 // Publishes one approved post sent from the "סטודיו הדף היומי" artifact, in one request:
 // prepare every image first (post images, then gemara pages, fetched from daf-yomi.com when the studio asked),
@@ -239,7 +241,8 @@ export async function publishFromStudio(p: StudioPayload, origin: string): Promi
   if (mailConfigured()) {
     try {
       const a = p.short;
-      await sendEmails(buildEmails({ title: p.title, body: p.body, masechet: p.masechet, daf: p.daf, link: `${url}?src=email`, short: a[a.pick] }));
+      const shortPng = await shortPostPng(a[a.pick], { slug, title: p.title, meta: `${p.masechet}, דף ${formatDaf(p.daf)}` }, origin);
+      await sendEmails(buildEmails({ title: p.title, body: p.body, masechet: p.masechet, daf: p.daf, link: `${url}?src=email`, short: a[a.pick], shortPng }));
       mail = "sent";
     } catch (e) {
       console.error("studio email failed", e);

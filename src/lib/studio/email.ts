@@ -2,8 +2,8 @@ import nodemailer from "nodemailer";
 import { formatDaf } from "@/lib/daf";
 
 // The two weekly emails to Avi, sent from the site's server after a post is published.
-// Email 1: the full post (format approved 29.10.2026, see docs/runbook/email/build_email.py).
-// Email 2: the chosen short post, as text sections with a link to the post.
+// Shelly 27.12.2026: email 1 = the chosen short post as an image + a link to the post;
+// email 2 = the full post (format approved 29.10.2026, see docs/runbook/email/build_email.py) + a link.
 // Sent only when GMAIL_USER, GMAIL_APP_PASSWORD and STUDIO_MAIL_TO are all set.
 
 const SUBJECT_PREFIX = "רעיון אחד על הדף היומי, כל שבוע";
@@ -47,7 +47,9 @@ function paragraphs(body: string) {
 const wrap = (inner: string) =>
   `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.7;max-width:640px">${inner}</div>`;
 
-export function buildEmails(p: { title: string; body: string; masechet: string; daf: number; link: string; short: Card[] }) {
+export type Mail = { subject: string; html: string; text: string; attachments?: { filename: string; content: Buffer; cid: string; contentType: string }[] };
+
+export function buildEmails(p: { title: string; body: string; masechet: string; daf: number; link: string; short: Card[]; shortPng: Buffer }): Mail[] {
   const subject = `${SUBJECT_PREFIX} - ${p.masechet} ${hebrewDaf(p.daf)} - ${p.title.trim()}`;
   const paras = paragraphs(p.body);
   const full = {
@@ -59,23 +61,23 @@ export function buildEmails(p: { title: string; body: string; masechet: string; 
     ),
     text: [p.title.trim(), ...paras.map(inlineText), `${LINK_TEXT}\n${p.link}`].join("\n\n"),
   };
-  const short = {
+  const short: Mail = {
     subject: `${subject} - פוסט מקוצר`,
     html: wrap(
-      p.short
-        .map((c) => (c.title ? `<h3 style="margin:16px 0 4px">${esc(c.title)}</h3>` : "") + `<p style="margin:0">${esc(c.text)}</p>`)
-        .join("") + `<p style="margin-top:16px"><a href="${esc(p.link)}">${LINK_TEXT}</a></p>`,
+      `<p><img src="cid:short-post" alt="הפוסט בקצרה" style="max-width:100%;width:480px;height:auto;border:0"></p>` +
+        `<p><a href="${esc(p.link)}">${LINK_TEXT}</a></p>`,
     ),
     text: [...p.short.map((c) => (c.title ? `${c.title}\n${c.text}` : c.text)), `${LINK_TEXT}\n${p.link}`].join("\n\n"),
+    attachments: [{ filename: "הפוסט-בקצרה.png", content: p.shortPng, cid: "short-post", contentType: "image/png" }],
   };
-  return [full, short];
+  return [short, full];
 }
 
 export function mailConfigured() {
   return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD && process.env.STUDIO_MAIL_TO);
 }
 
-export async function sendEmails(mails: { subject: string; html: string; text: string }[]) {
+export async function sendEmails(mails: Mail[]) {
   const transport = nodemailer.createTransport({
     service: "gmail",
     auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },
